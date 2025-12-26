@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{
+background:#f1f3f4;
+font-family:Roboto,sans-serif;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+.box{
+background:#fff;
+padding:25px;
+border-radius:20px;
+width:360px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+h2{
+font-weight:500;
+margin-bottom:15px;
+}
+select,input{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:10px;
+border:1px solid #dadce0;
+font-size:.95rem;
+}
+.result{
+margin-top:10px;
+font-size:1.1rem;
+font-weight:500;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Unit Converter</h2>
+
+<select id="type" onchange="updateUnits()">
+<option value="length">Length</option>
+<option value="weight">Weight</option>
+<option value="temp">Temperature</option>
+<option value="speed">Speed</option>
+<option value="time">Time</option>
+</select>
+
+<input type="number" id="value" placeholder="Enter value" oninput="convert()">
+
+<select id="from"></select>
+<select id="to"></select>
+
+<div class="result" id="result">Result:</div>
+</div>
+
+<script>
+const units={
+length:{m:1,km:1000,mile:1609,ft:0.3048},
+weight:{kg:1,g:0.001,lb:0.4536},
+speed:{mps:1,kmph:0.2778,mph:0.447},
+time:{sec:1,min:60,hr:3600}
+};
+
+function updateUnits(){
+let t=type.value;
+from.innerHTML="";
+to.innerHTML="";
+if(t==="temp"){
+["C","F","K"].forEach(u=>{
+from.add(new Option(u,u));
+to.add(new Option(u,u));
+});
+}else{
+Object.keys(units[t]).forEach(u=>{
+from.add(new Option(u,u));
+to.add(new Option(u,u));
+});
+}
+convert();
+}
+
+function convert(){
+let v=parseFloat(value.value);
+if(isNaN(v)){result.innerText="Result:";return;}
+if(type.value==="temp"){
+let r;
+if(from.value==="C" && to.value==="F") r=v*9/5+32;
+else if(from.value==="F" && to.value==="C") r=(v-32)*5/9;
+else if(from.value==="C" && to.value==="K") r=v+273.15;
+else if(from.value==="K" && to.value==="C") r=v-273.15;
+else r=v;
+result.innerText="Result: "+r.toFixed(3);
+return;
+}
+let base=v*units[type.value][from.value];
+let out=base/units[type.value][to.value];
+result.innerText="Result: "+out.toFixed(4);
+}
+
+updateUnits();
+</script>
+
+</body>
+</html>
